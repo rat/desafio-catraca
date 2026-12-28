@@ -1,12 +1,13 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { config } from '../../config.ts';
+import { pool } from '../../db.ts';
 import { isEmail } from '../../http/web.ts';
 import { toLocalIso } from '../events/format.ts';
 import { listOnSale } from '../events/repo.ts';
 import { availableSeats } from '../events/seats.ts';
 import { isCardNumber } from '../gateway/cards.ts';
-import { purchaseTicket } from '../tickets/repo.ts';
+import { findTicket, purchaseTicket } from '../tickets/repo.ts';
 
 export const PARTNER_PREFIX = '/api/partner';
 
@@ -65,5 +66,12 @@ export async function partnerRoutes(app: FastifyInstance) {
     }
     const { id, code, status } = result.ticket;
     return reply.code(202).send({ ticketId: id, code, status });
+  });
+
+  app.get<{ Params: { ticketId: string } }>('/tickets/:ticketId', async (req, reply) => {
+    const ticket = await findTicket(pool, req.params.ticketId);
+    if (!ticket) return sendError(reply, 404, 'ticket_not_found');
+    const { id, code, eventId, status, checkedInAt } = ticket;
+    return { ticketId: id, code, eventId, status, checkedIn: checkedInAt !== null };
   });
 }

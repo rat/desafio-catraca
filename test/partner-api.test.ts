@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { app, CARD, createEvent, createPublished, eventFields, login, ticketsOf } from './helpers.ts';
+import {
+  app, buy, CARD, createEvent, createPublished, deliverGatewayResponses, eventFields, login, pool, signup, ticketsOf,
+} from './helpers.ts';
 
 const { config } = await import('../src/config.ts');
 const a = await login('A');
@@ -109,4 +111,45 @@ test('CA-F04-5: 30 compras simultâneas em lotação 5 dão 5 × 202 e 25 × 409
     assert.equal((await listed(id)).availableSeats, 0);
     assert.equal((await ticketsOf(id)).length, 5);
   }
+});
+
+test('CA-F04-4: consulta traz os 5 campos e acompanha pagamento e check-in', async () => {
+  const eventId = await createPublished(a);
+  const approved = (await purchase(eventId)).body;
+  const declined = (await purchase(eventId, CARD.declined)).body;
+  const view = (ticketId: string) => call('GET', `/tickets/${ticketId}`);
+  const expected = { ticketId: approved.ticketId, code: approved.code, eventId, status: 'pending', checkedIn: false };
+  assert.deepEqual(await view(approved.ticketId), { status: 200, body: expected });
+
+  await deliverGatewayResponses();
+  assert.deepEqual((await view(approved.ticketId)).body, { ...expected, status: 'confirmed' });
+  assert.equal((await view(declined.ticketId)).body.status, 'declined');
+
+  await pool.query('UPDATE tickets SET checked_in_at = now() WHERE id = $1', [approved.ticketId]);
+  assert.deepEqual((await view(approved.ticketId)).body, { ...expected, status: 'confirmed', checkedIn: true });
+
+  for (const id of ['tkt_000000000000000000', eventId, 'nada', '%00']) {
+    assert.deepEqual(await view(id), { status: 404, body: { error: 'ticket_not_found' } }, id);
+  }
+});
+
+test('XF-06: vitrine e API disputam as mesmas vagas e a API consulta ingresso da vitrine', async () => {
+  const id = await createPublished(a, { capacity: '2' });
+  const ana = await signup();
+  const ticket = await buy(ana, id);
+  assert.equal((await listed(id)).availableSeats, 1);
+  assert.equal((await purchase(id)).status, 202);
+  assert.equal((await listed(id)).availableSeats, 0);
+
+  assert.match((await ana.get(`/eventos/${id}`)).body, /Ingressos esgotados/);
+  assert.equal((await ana.post(`/eventos/${id}/comprar`, { cardNumber: CARD.approved })).statusCode, 409);
+  assert.deepEqual(await purchase(id), SOLD_OUT);
+
+  await deliverGatewayResponses();
+  assert.deepEqual(await call('GET', `/tickets/${ticket.id}`), {
+    status: 200,
+    body: { ticketId: ticket.id, code: ticket.code, eventId: id, status: 'confirmed', checkedIn: false },
+  });
+  const mine = (await ana.get('/meus-ingressos')).body;
+  assert.ok(mine.includes(ticket.code) && mine.includes('confirmado'));
 });
