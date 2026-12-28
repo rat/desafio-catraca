@@ -4,6 +4,7 @@ import Fastify, { type FastifyError, type FastifyReply, type FastifyRequest } fr
 import { pool } from './db.ts';
 import { accountRoutes } from './features/accounts/routes.ts';
 import { checkinRoutes } from './features/checkin/routes.ts';
+import { cancellationRoutes } from './features/cancellation/routes.ts';
 import { eventRoutes } from './features/events/routes.ts';
 import { PARTNER_PREFIX, partnerRoutes, sendPartnerNotFound } from './features/partner-api/routes.ts';
 import { ticketRoutes } from './features/tickets/routes.ts';
@@ -40,6 +41,7 @@ export async function buildApp() {
   eventRoutes(app);
   ticketRoutes(app);
   checkinRoutes(app);
+  cancellationRoutes(app);
   await app.register(partnerRoutes, { prefix: PARTNER_PREFIX });
   return app;
 }

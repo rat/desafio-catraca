@@ -45,9 +45,9 @@
       "nome": "Cancelamento",
       "wave": 4,
       "pasta": "docs/features/F06-cancelamento",
-      "status": "pendente",
-      "relatorio": null,
-      "pr": null
+      "status": "concluida",
+      "relatorio": "docs/features/F06-cancelamento/avaliacoes/01-2026-12-28.md",
+      "pr": 6
     },
     "F07": {
       "nome": "Painel",
