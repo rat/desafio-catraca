@@ -19,4 +19,4 @@
 
 ## Interface para as outras features
 
-`purchaseTicket(input)` → `{ok:true,ticket}` ou `{ok:false,reason:'not_available'|'sold_out'}`; `findTicket(db,id)`; `isCardNumber`; `occupiedSeats`/`SEATS_TAKEN` em `events/seats.ts`.
+`purchaseTicket(input)` → `{ok:true,ticket}` ou `{ok:false,reason:'not_available'|'sold_out'}`; `findTicket(db,id)`; `lockEvent(tx,id)` (F02) para travar o evento; `isCardNumber`; `OCCUPIED_SEATS` e `availableSeats` em `events/seats.ts`.

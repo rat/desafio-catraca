@@ -6,7 +6,7 @@ import { errorList, field, sendNotFound, sendPage } from '../../http/web.ts';
 import { formatDate, formatMoney } from './format.ts';
 import { eventForm, sendManagementPage, statusLabel } from './management.ts';
 import {
-  createEvent, findOnSaleEvent, findOwnedEvent, listOnSale, listOwned, parseEventForm, publishEvent, updateEvent,
+  createEvent, findOwnedEvent, listOnSale, listOwned, parseEventForm, publishEvent, updateEvent,
   type ChangeResult, type EventForm,
 } from './repo.ts';
 import { availableSeats } from './seats.ts';
@@ -36,14 +36,6 @@ export function eventRoutes(app: FastifyInstance) {
 <p>${formatDate(e.startsAt)} · ${e.venue} · ${formatMoney(e.priceCents)}</p>
 <p>${availableSeats(e) > 0 ? `Vagas disponíveis: ${availableSeats(e)}` : 'Ingressos esgotados'}</p>
 </article>`)}`);
-  });
-
-  app.get<ById>('/eventos/:id', async (req, reply) => {
-    const event = await findOnSaleEvent(req.params.id);
-    if (!event) return sendNotFound(req, reply);
-    return sendPage(req, reply, event.name, html`
-<p>${formatDate(event.startsAt)} · ${event.venue} · ${formatMoney(event.priceCents)}</p>
-<p>${availableSeats(event) > 0 ? `Vagas disponíveis: ${availableSeats(event)}` : 'Ingressos esgotados'}</p>`);
   });
 
   const organizerOnly = { preHandler: requireRole('organizer') };

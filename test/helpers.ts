@@ -19,6 +19,7 @@ process.env.DATABASE_URL = url.href;
 
 export const { pool, migrate } = await import('../src/db.ts');
 export const { seed, SEED_USERS } = await import('../src/seed.ts');
+const { deliverNext } = await import('../src/features/gateway/gateway.ts');
 const { buildApp } = await import('../src/app.ts');
 
 await migrate();
@@ -104,4 +105,36 @@ export async function createPublished(organizer: Browser, overrides: Partial<Eve
   const res = await organizer.post(`/organizador/eventos/${id}/publicar`);
   if (res.statusCode !== 302) throw new Error(`publicação falhou: ${res.statusCode}`);
   return id;
+}
+
+export const CARD = {
+  approved: '4000000000000001',
+  declined: '4000000000000002',
+  slowApproved: '4000000000000003',
+  slowDeclined: '4000000000000004',
+};
+
+/**
+ * Nos testes o gateway não roda sozinho: ingressos ficam pendentes até esta chamada, que entrega
+ * todas as respostas, inclusive as lentas (menos de 0,4 s com a escala dos gates).
+ */
+export async function deliverGatewayResponses(): Promise<void> {
+  await waitFor(async () => {
+    while (await deliverNext());
+    return (await pool.query('SELECT 1 FROM payment_charges WHERE responded_at IS NULL')).rowCount === 0;
+  });
+}
+
+export type TicketRow = { id: string; code: string; status: string; price_cents: number; checked_in_at: Date | null };
+
+/** Ingressos do evento direto do banco, em ordem de compra. */
+export async function ticketsOf(eventId: string): Promise<TicketRow[]> {
+  return (await pool.query<TicketRow>('SELECT * FROM tickets WHERE event_id = $1 ORDER BY created_at', [eventId])).rows;
+}
+
+/** Compra na vitrine e devolve o ingresso, ainda pendente. */
+export async function buy(buyer: Browser, eventId: string, cardNumber = CARD.approved): Promise<TicketRow> {
+  const res = await buyer.post(`/eventos/${eventId}/comprar`, { cardNumber });
+  if (res.statusCode !== 302) throw new Error(`compra falhou: ${res.statusCode}`);
+  return (await ticketsOf(eventId)).at(-1)!;
 }
