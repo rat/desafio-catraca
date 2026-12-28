@@ -44,10 +44,18 @@ test('CA-F04-1: sem chave ou com chave errada, 401 antes de qualquer outra verif
 });
 
 test('rota inexistente e URL malformada sob o prefixo respondem 404 em JSON', async () => {
-  for (const path of ['', '/nada', '/%00', '/tickets/%zz', `/tickets/${'a'.repeat(200)}`]) {
+  for (const path of ['', '/nada', '/%00', '/tickets/%zz']) {
     assert.deepEqual(await call('GET', path), NOT_FOUND, path);
   }
   assert.equal((await app.inject('/eventos/%zz')).statusCode, 400);
+});
+
+test('ID longo segue o contrato das rotas; e-mail com Unicode inválido é recusado', async () => {
+  const longId = 'a'.repeat(5000);
+  assert.deepEqual(await call('GET', `/tickets/${longId}`), { status: 404, body: { error: 'ticket_not_found' } });
+  assert.deepEqual(await purchase(longId), NOT_AVAILABLE);
+  assert.deepEqual(await purchase(longId, '123'), INVALID);
+  assert.deepEqual(await post(longId, `{"buyerEmail":"\\ud800a@example.com","cardNumber":"${CARD.approved}"}`), INVALID);
 });
 
 test('CA-F04-2, XF-05: publicar faz o evento surgir com exatamente os 5 campos atuais', async () => {

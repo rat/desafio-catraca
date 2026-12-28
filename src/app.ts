@@ -14,7 +14,9 @@ import { sendNotFound, sendPage } from './http/web.ts';
 export async function buildApp() {
   const app = Fastify({
     logger: { level: process.env.LOG_LEVEL ?? 'warn' },
-    // URL malformada ou longa demais não chega a nenhuma rota.
+    // ID longo na URL é só um ID inexistente: quem responde é a rota, não o roteador.
+    routerOptions: { maxParamLength: 16_384 },
+    // URL malformada não chega a nenhuma rota.
     frameworkErrors: (err, req: FastifyRequest, reply: FastifyReply) =>
       req.url.startsWith(`${PARTNER_PREFIX}/`) ? sendPartnerNotFound(req, reply) : reply.send(err),
   });

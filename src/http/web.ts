@@ -51,5 +51,5 @@ export function field(req: FastifyRequest, name: string): string {
 }
 
 export function isEmail(value: string): boolean {
-  return value.length <= 254 && /^[^\s@\0]+@[^\s@.\0]+(\.[^\s@.\0]+)+$/.test(value);
+  return value.length <= 254 && value.isWellFormed() && /^[^\s@\0]+@[^\s@.\0]+(\.[^\s@.\0]+)+$/.test(value);
 }
