@@ -1,16 +1,22 @@
 import cookie from '@fastify/cookie';
 import formbody from '@fastify/formbody';
-import Fastify, { type FastifyError } from 'fastify';
+import Fastify, { type FastifyError, type FastifyReply, type FastifyRequest } from 'fastify';
 import { pool } from './db.ts';
 import { accountRoutes } from './features/accounts/routes.ts';
 import { eventRoutes } from './features/events/routes.ts';
+import { PARTNER_PREFIX, partnerRoutes, sendPartnerNotFound } from './features/partner-api/routes.ts';
 import { ticketRoutes } from './features/tickets/routes.ts';
 import { html } from './http/html.ts';
 import { registerSessions } from './http/session.ts';
 import { sendNotFound, sendPage } from './http/web.ts';
 
 export async function buildApp() {
-  const app = Fastify({ logger: { level: process.env.LOG_LEVEL ?? 'warn' } });
+  const app = Fastify({
+    logger: { level: process.env.LOG_LEVEL ?? 'warn' },
+    // URL malformada ou longa demais não chega a nenhuma rota.
+    frameworkErrors: (err, req: FastifyRequest, reply: FastifyReply) =>
+      req.url.startsWith(`${PARTNER_PREFIX}/`) ? sendPartnerNotFound(req, reply) : reply.send(err),
+  });
   await app.register(cookie);
   await app.register(formbody);
   registerSessions(app);
@@ -30,5 +36,6 @@ export async function buildApp() {
   accountRoutes(app);
   eventRoutes(app);
   ticketRoutes(app);
+  await app.register(partnerRoutes, { prefix: PARTNER_PREFIX });
   return app;
 }
