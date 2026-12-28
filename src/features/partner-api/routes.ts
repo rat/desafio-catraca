@@ -1,9 +1,12 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { FastifyError, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { config } from '../../config.ts';
+import { isEmail } from '../../http/web.ts';
 import { toLocalIso } from '../events/format.ts';
 import { listOnSale } from '../events/repo.ts';
 import { availableSeats } from '../events/seats.ts';
+import { isCardNumber } from '../gateway/cards.ts';
+import { purchaseTicket } from '../tickets/repo.ts';
 
 export const PARTNER_PREFIX = '/api/partner';
 
@@ -49,5 +52,18 @@ export async function partnerRoutes(app: FastifyInstance) {
       priceCents: e.priceCents,
       availableSeats: availableSeats(e),
     }));
+  });
+
+  app.post<{ Params: { eventId: string } }>('/events/:eventId/purchases', async (req, reply) => {
+    const { buyerEmail, cardNumber } = (req.body ?? {}) as Record<string, unknown>;
+    if (typeof buyerEmail !== 'string' || !isEmail(buyerEmail) || !isCardNumber(cardNumber)) {
+      return sendError(reply, 422, 'invalid_request');
+    }
+    const result = await purchaseTicket({ eventId: req.params.eventId, buyerUserId: null, buyerEmail, cardNumber });
+    if (!result.ok) {
+      return result.reason === 'sold_out' ? sendError(reply, 409, 'sold_out') : sendError(reply, 404, 'event_not_available');
+    }
+    const { id, code, status } = result.ticket;
+    return reply.code(202).send({ ticketId: id, code, status });
   });
 }
