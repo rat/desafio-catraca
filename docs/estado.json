@@ -21,9 +21,9 @@
       "nome": "Compra e gateway",
       "wave": 3,
       "pasta": "docs/features/F03-compra",
-      "status": "pendente",
-      "relatorio": null,
-      "pr": null
+      "status": "concluida",
+      "relatorio": "docs/features/F03-compra/avaliacoes/01-2026-12-28.md",
+      "pr": 3
     },
     "F04": {
       "nome": "API de parceiros",

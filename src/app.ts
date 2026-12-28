@@ -4,6 +4,7 @@ import Fastify, { type FastifyError } from 'fastify';
 import { pool } from './db.ts';
 import { accountRoutes } from './features/accounts/routes.ts';
 import { eventRoutes } from './features/events/routes.ts';
+import { ticketRoutes } from './features/tickets/routes.ts';
 import { html } from './http/html.ts';
 import { registerSessions } from './http/session.ts';
 import { sendNotFound, sendPage } from './http/web.ts';
@@ -28,5 +29,6 @@ export async function buildApp() {
 
   accountRoutes(app);
   eventRoutes(app);
+  ticketRoutes(app);
   return app;
 }
