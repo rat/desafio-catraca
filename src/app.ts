@@ -3,8 +3,9 @@ import formbody from '@fastify/formbody';
 import Fastify, { type FastifyError } from 'fastify';
 import { pool } from './db.ts';
 import { accountRoutes } from './features/accounts/routes.ts';
+import { eventRoutes } from './features/events/routes.ts';
 import { html } from './http/html.ts';
-import { registerSessions, requireRole } from './http/session.ts';
+import { registerSessions } from './http/session.ts';
 import { sendNotFound, sendPage } from './http/web.ts';
 
 export async function buildApp() {
@@ -26,9 +27,6 @@ export async function buildApp() {
   });
 
   accountRoutes(app);
-  app.get('/', (req, reply) => sendPage(req, reply, 'Eventos', html`<p>Nenhum evento à venda no momento.</p>`));
-  app.get('/organizador', { preHandler: requireRole('organizer') }, (req, reply) =>
-    sendPage(req, reply, 'Meus eventos', html`<p>Você ainda não criou eventos.</p>`),
-  );
+  eventRoutes(app);
   return app;
 }
