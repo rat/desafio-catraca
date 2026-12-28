@@ -82,3 +82,26 @@ export async function waitFor(check: () => Promise<boolean>, timeoutMs = 5000): 
     await new Promise((r) => setTimeout(r, 20));
   }
 }
+
+export type EventFields = { name: string; startsAt: string; venue: string; capacity: string; price: string };
+
+/** Formulário de evento válido, com início daqui a 30 dias. */
+export function eventFields(overrides: Partial<EventFields> = {}): EventFields {
+  const startsAt = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 16);
+  const name = `Evento ${randomBytes(4).toString('hex')}`;
+  return { name, startsAt, venue: 'Bar do Teste', capacity: '2', price: '100,00', ...overrides };
+}
+
+/** Cria o evento pela interface e devolve o id. */
+export async function createEvent(organizer: Browser, overrides: Partial<EventFields> = {}): Promise<string> {
+  const res = await organizer.post('/organizador/eventos', eventFields(overrides));
+  if (res.statusCode !== 302) throw new Error(`criação falhou: ${res.statusCode}`);
+  return String(res.headers.location).split('/').at(-1)!;
+}
+
+export async function createPublished(organizer: Browser, overrides: Partial<EventFields> = {}): Promise<string> {
+  const id = await createEvent(organizer, overrides);
+  const res = await organizer.post(`/organizador/eventos/${id}/publicar`);
+  if (res.statusCode !== 302) throw new Error(`publicação falhou: ${res.statusCode}`);
+  return id;
+}

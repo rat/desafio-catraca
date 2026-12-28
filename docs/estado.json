@@ -5,17 +5,17 @@
       "nome": "Contas, acesso e base",
       "wave": 1,
       "pasta": "docs/features/F01-contas",
-      "status": "pendente",
-      "relatorio": null,
-      "pr": null
+      "status": "concluida",
+      "relatorio": "docs/features/F01-contas/avaliacoes/01-2026-12-28.md",
+      "pr": 1
     },
     "F02": {
       "nome": "Eventos e vitrine",
       "wave": 2,
       "pasta": "docs/features/F02-eventos",
-      "status": "pendente",
-      "relatorio": null,
-      "pr": null
+      "status": "concluida",
+      "relatorio": "docs/features/F02-eventos/avaliacoes/01-2026-12-28.md",
+      "pr": 2
     },
     "F03": {
       "nome": "Compra e gateway",
