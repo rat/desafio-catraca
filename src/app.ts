@@ -3,6 +3,7 @@ import formbody from '@fastify/formbody';
 import Fastify, { type FastifyError } from 'fastify';
 import { pool } from './db.ts';
 import { accountRoutes } from './features/accounts/routes.ts';
+import { checkinRoutes } from './features/checkin/routes.ts';
 import { cancellationRoutes } from './features/cancellation/routes.ts';
 import { eventRoutes } from './features/events/routes.ts';
 import { ticketRoutes } from './features/tickets/routes.ts';
@@ -31,6 +32,7 @@ export async function buildApp() {
   accountRoutes(app);
   eventRoutes(app);
   ticketRoutes(app);
+  checkinRoutes(app);
   cancellationRoutes(app);
   return app;
 }

@@ -22,7 +22,7 @@ test('CA-F06-1: o dono cancela evento publicado, uma única vez', async () => {
   const page = (await a.get(manage(id))).body;
   assert.match(page, /Situação: <strong>Cancelado<\/strong>/);
   assert.ok(!page.includes(`action="${manage(id)}`), 'sem editar, publicar ou cancelar');
-  assert.ok(!page.includes('Evento cancelado'), 'mensagem reservada ao check-in');
+  assert.equal(page.split('Evento cancelado').length - 1, 1, 'só no lugar do campo de check-in (R10)');
 
   const before = await row(id);
   const again = await cancel(a, id);
