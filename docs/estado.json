@@ -29,9 +29,9 @@
       "nome": "API de parceiros",
       "wave": 4,
       "pasta": "docs/features/F04-api-parceiros",
-      "status": "pendente",
-      "relatorio": null,
-      "pr": null
+      "status": "concluida",
+      "relatorio": "docs/features/F04-api-parceiros/avaliacoes/02-2026-12-28.md",
+      "pr": 5
     },
     "F05": {
       "nome": "Check-in",
