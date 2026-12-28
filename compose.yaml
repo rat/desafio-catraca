@@ -1,0 +1,38 @@
+name: catraca
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: catraca
+      POSTGRES_PASSWORD: catraca
+      POSTGRES_DB: catraca
+    volumes:
+      - dados:/var/lib/postgresql/data
+    healthcheck:
+      # -h força TCP: o servidor temporário da inicialização só atende por socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "catraca"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  app:
+    build: .
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://catraca:catraca@db:5432/catraca
+      PARTNER_API_KEY: ${PARTNER_API_KEY:-catraca-parceiro-dev}
+      GATEWAY_TIME_SCALE: ${GATEWAY_TIME_SCALE:-1}
+    ports:
+      - "${CATRACA_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/saude"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+volumes:
+  dados:
