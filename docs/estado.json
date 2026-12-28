@@ -13,9 +13,9 @@
       "nome": "Eventos e vitrine",
       "wave": 2,
       "pasta": "docs/features/F02-eventos",
-      "status": "pendente",
-      "relatorio": null,
-      "pr": null
+      "status": "concluida",
+      "relatorio": "docs/features/F02-eventos/avaliacoes/01-2026-12-28.md",
+      "pr": 2
     },
     "F03": {
       "nome": "Compra e gateway",
