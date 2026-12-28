@@ -1,0 +1,61 @@
+{
+  "projeto": "Catraca",
+  "features": {
+    "F01": {
+      "nome": "Contas, acesso e base",
+      "wave": 1,
+      "pasta": "docs/features/F01-contas",
+      "status": "pendente",
+      "relatorio": null,
+      "pr": null
+    },
+    "F02": {
+      "nome": "Eventos e vitrine",
+      "wave": 2,
+      "pasta": "docs/features/F02-eventos",
+      "status": "pendente",
+      "relatorio": null,
+      "pr": null
+    },
+    "F03": {
+      "nome": "Compra e gateway",
+      "wave": 3,
+      "pasta": "docs/features/F03-compra",
+      "status": "pendente",
+      "relatorio": null,
+      "pr": null
+    },
+    "F04": {
+      "nome": "API de parceiros",
+      "wave": 4,
+      "pasta": "docs/features/F04-api-parceiros",
+      "status": "pendente",
+      "relatorio": null,
+      "pr": null
+    },
+    "F05": {
+      "nome": "Check-in",
+      "wave": 4,
+      "pasta": "docs/features/F05-checkin",
+      "status": "pendente",
+      "relatorio": null,
+      "pr": null
+    },
+    "F06": {
+      "nome": "Cancelamento",
+      "wave": 4,
+      "pasta": "docs/features/F06-cancelamento",
+      "status": "pendente",
+      "relatorio": null,
+      "pr": null
+    },
+    "F07": {
+      "nome": "Painel",
+      "wave": 5,
+      "pasta": "docs/features/F07-painel",
+      "status": "pendente",
+      "relatorio": null,
+      "pr": null
+    }
+  }
+}
