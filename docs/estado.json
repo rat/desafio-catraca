@@ -53,9 +53,9 @@
       "nome": "Painel",
       "wave": 5,
       "pasta": "docs/features/F07-painel",
-      "status": "pendente",
-      "relatorio": null,
-      "pr": null
+      "status": "concluida",
+      "relatorio": "docs/features/F07-painel/avaliacoes/01-2026-12-28.md",
+      "pr": 7
     }
   }
 }
