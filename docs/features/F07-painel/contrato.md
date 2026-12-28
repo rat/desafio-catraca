@@ -14,17 +14,19 @@
 | I8 | API após I6: listagem, compra e consulta dos dois ingressos | ausente; 404 `event_not_available`; `refunded` e `cancelled` |
 | I9 | Ingresso vendido pela API: check-in e consulta | "Entrada liberada"; `checkedIn: true` |
 | I10 | Evento com ingresso já em check-in, cancelado | Check-ins 0 e Estornados 1 |
+| I11 | Mesma sessão de A: check-in liberado no evento X e, antes de abrir X, abrir a gestão do evento Y | Y não mostra "Entrada liberada"; X mostra |
+| I12 | `./scripts/fluxo.sh` | termina com "FLUXO APROVADO" e saída 0 |
 
 ## Mapeamento
 
 | Critério | Itens |
 |---|---|
-| CA-F07-1 | I1, I2, I3 |
+| CA-F07-1 | I1, I2, I3, I12 |
 | CA-F07-2 | I5 |
 | XF-11 | I3 |
 | XF-12 | I2, I3 |
 | XF-13 | I2, I3 |
-| XF-14 | I4 |
+| XF-14 | I4, I11 |
 | XF-15 | I6, I10 |
 | XF-16 | I7 |
 | XF-17 | I8 |
