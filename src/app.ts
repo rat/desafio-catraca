@@ -3,6 +3,7 @@ import formbody from '@fastify/formbody';
 import Fastify, { type FastifyError, type FastifyReply, type FastifyRequest } from 'fastify';
 import { pool } from './db.ts';
 import { accountRoutes } from './features/accounts/routes.ts';
+import { checkinRoutes } from './features/checkin/routes.ts';
 import { eventRoutes } from './features/events/routes.ts';
 import { PARTNER_PREFIX, partnerRoutes, sendPartnerNotFound } from './features/partner-api/routes.ts';
 import { ticketRoutes } from './features/tickets/routes.ts';
@@ -36,6 +37,7 @@ export async function buildApp() {
   accountRoutes(app);
   eventRoutes(app);
   ticketRoutes(app);
+  checkinRoutes(app);
   await app.register(partnerRoutes, { prefix: PARTNER_PREFIX });
   return app;
 }
