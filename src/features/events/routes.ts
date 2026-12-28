@@ -63,7 +63,7 @@ ${events.map((e) => html`<tr><td><a href="/organizador/eventos/${e.id}">${e.name
         html`${errorList(parsed.errors)}${eventForm('/organizador/eventos', form, 'Criar rascunho')}`, 422);
     }
     const id = await createEvent(req.user!.id, parsed.data);
-    await setFlash(req, 'Rascunho criado.');
+    await setFlash(req, `/organizador/eventos/${id}`, 'Rascunho criado.');
     return reply.redirect(`/organizador/eventos/${id}`);
   });
 
@@ -88,7 +88,7 @@ ${events.map((e) => html`<tr><td><a href="/organizador/eventos/${e.id}">${e.name
       const current = (await findOwnedEvent(pool, id, req.user!.id))!;
       return sendManagementPage(req, reply, current, { status, errors: [message], form });
     }
-    await setFlash(req, 'Alterações salvas.');
+    await setFlash(req, `/organizador/eventos/${id}`, 'Alterações salvas.');
     return reply.redirect(`/organizador/eventos/${id}`);
   });
 
@@ -101,7 +101,7 @@ ${events.map((e) => html`<tr><td><a href="/organizador/eventos/${e.id}">${e.name
       const current = (await findOwnedEvent(pool, id, req.user!.id))!;
       return sendManagementPage(req, reply, current, { status, errors: [message] });
     }
-    await setFlash(req, 'Evento publicado.');
+    await setFlash(req, `/organizador/eventos/${id}`, 'Evento publicado.');
     return reply.redirect(`/organizador/eventos/${id}`);
   });
 }

@@ -6,7 +6,7 @@
 - **HTML**: template literal `html` que escapa toda interpolação (`src/http/html.ts`). Sem JavaScript no navegador.
 - **Banco**: `pg` com pool; migrações SQL em `migrations/`, aplicadas em ordem na subida, sob advisory lock.
 - **Senha**: scrypt com sal por usuário. E-mail guardado em minúsculas, único.
-- **Sessão**: token aleatório em cookie `httpOnly`, `SameSite=Lax`; o banco guarda só o hash. A sessão também guarda uma mensagem flash de uso único.
+- **Sessão**: token aleatório em cookie `httpOnly`, `SameSite=Lax`; o banco guarda só o hash. A sessão também guarda mensagens flash de uso único, uma por página de destino, para que o aviso de um evento não apareça na aba de outro (achado das avaliações de F05 e F06, corrigido em F07).
 - **Papéis**: `participant` e `organizer`. `requireRole` responde: visitante → 302 para `/entrar`; papel errado → 403 sem dados.
 - **Seed**: roda em toda subida, `INSERT ... ON CONFLICT DO UPDATE` das três contas.
 - **Portas**: só o produto é publicado (`CATRACA_PORT`, padrão 3000); o banco não abre porta na máquina. `COMPOSE_PROJECT_NAME` isola ambientes de worktrees paralelos.

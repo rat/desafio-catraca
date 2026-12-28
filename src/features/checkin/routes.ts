@@ -12,7 +12,8 @@ export function checkinRoutes(app: FastifyInstance) {
     const event = await findOwnedEvent(pool, req.params.id, req.user!.id);
     if (!event) return sendNotFound(req, reply);
     const result = await checkIn(event.id, field(req, 'code'));
-    await setFlash(req, CHECKIN_MESSAGE[result]);
-    return reply.redirect(`/organizador/eventos/${event.id}`);
+    const page = `/organizador/eventos/${event.id}`;
+    await setFlash(req, page, CHECKIN_MESSAGE[result]);
+    return reply.redirect(page);
   });
 }

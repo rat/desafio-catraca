@@ -48,19 +48,24 @@ export async function endSession(req: FastifyRequest, reply: FastifyReply) {
   reply.clearCookie(COOKIE, { path: '/' });
 }
 
-/** Guarda uma mensagem para a próxima página desta sessão. */
-export async function setFlash(req: FastifyRequest, message: string) {
-  await pool.query('UPDATE sessions SET flash = $2 WHERE token_hash = $1', [hash(tokenOf(req) ?? ''), message]);
+/**
+ * Guarda uma mensagem para a próxima vez que esta sessão abrir a página `path`. Ligada ao endereço, a
+ * mensagem de um evento não aparece na aba de outro.
+ */
+export async function setFlash(req: FastifyRequest, path: string, message: string) {
+  await pool.query('UPDATE sessions SET flashes = flashes || jsonb_build_object($2::text, $3::text) WHERE token_hash = $1', [
+    hash(tokenOf(req) ?? ''), path, message,
+  ]);
 }
 
-/** Lê e apaga a mensagem guardada. */
-export async function takeFlash(req: FastifyRequest): Promise<string | null> {
-  const { rows } = await pool.query<{ flash: string }>(
-    `WITH old AS (SELECT token_hash, flash FROM sessions WHERE token_hash = $1 AND flash IS NOT NULL FOR UPDATE)
-     UPDATE sessions s SET flash = NULL FROM old WHERE s.token_hash = old.token_hash RETURNING old.flash`,
-    [hash(tokenOf(req) ?? '')],
+/** Lê e apaga a mensagem guardada para a página. */
+export async function takeFlash(req: FastifyRequest, path: string): Promise<string | null> {
+  const { rows } = await pool.query<{ message: string }>(
+    `WITH old AS (SELECT token_hash, flashes ->> $2 AS message FROM sessions WHERE token_hash = $1 AND flashes ? $2 FOR UPDATE)
+     UPDATE sessions s SET flashes = s.flashes - $2 FROM old WHERE s.token_hash = old.token_hash RETURNING old.message`,
+    [hash(tokenOf(req) ?? ''), path],
   );
-  return rows[0]?.flash ?? null;
+  return rows[0]?.message ?? null;
 }
 
 /** preHandler: visitante vai para o login; papel errado recebe 403 sem nenhum dado. */
