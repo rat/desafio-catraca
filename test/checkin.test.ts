@@ -137,3 +137,13 @@ test('CA-F05-3: só o dono do evento faz check-in', async () => {
   assert.equal((await postCode(a, 'evt_000000000000000000', code)).statusCode, 404);
   assert.equal(await checkedIn(id), 0);
 });
+
+test('aviso de check-in aparece só na página do evento em que foi feito', async () => {
+  const organizer = await login('A');
+  const [x, y] = [await createPublished(organizer), await createPublished(organizer)];
+  const { code } = await buy(await signup(), x);
+  await deliverGatewayResponses();
+  await organizer.post(`/organizador/eventos/${x}/checkin`, { code });
+  assert.ok(!(await organizer.get(`/organizador/eventos/${y}`)).body.includes('Entrada liberada'));
+  assert.ok((await organizer.get(`/organizador/eventos/${x}`)).body.includes('Entrada liberada'));
+});

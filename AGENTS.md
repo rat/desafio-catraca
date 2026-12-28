@@ -9,6 +9,7 @@ Venda de ingressos para eventos pequenos. Esta é a porta de entrada dos agentes
 | `./scripts/up.sh` | sobe banco e aplicação, aplica migrações e seed, espera ficar saudável |
 | `./scripts/down.sh` | derruba tudo; os dados ficam no volume (`--apagar-dados` remove) |
 | `./scripts/gates.sh` | tipos e testes em ambiente descartável; precisa passar antes de todo PR |
+| `./scripts/fluxo.sh` | com o produto no ar, percorre os passos 2 a 16 do Fluxo do avaliador (cerca de 1 min) |
 
 Endereço: `http://localhost:3000`. Para ambientes paralelos (um por worktree), exporte `COMPOSE_PROJECT_NAME` e `CATRACA_PORT` antes de **todos** os comandos, inclusive `docker compose`. Nunca derrube o projeto de outro agente.
 
@@ -28,6 +29,7 @@ Chave de parceiro (`X-Api-Key`): `catraca-parceiro-dev`.
 
 - `docs/PRD.md`: features, grafo, waves e critérios (`CA-*`, `XF-*`), com as regras R01 a R13.
 - `docs/features/Fnn-*/`: `spec.md`, `plano.md`, `contrato.md` e `avaliacoes/` (relatórios).
+- `docs/avaliador.md`: instruções de quem avalia.
 - `docs/estado.json`: status e relatório mais recente de cada feature. Leia primeiro ao retomar o trabalho.
 - `src/features/`: um módulo por feature; `src/http/` e `src/db.ts` são a base; `migrations/` o esquema; `test/` os testes.
 

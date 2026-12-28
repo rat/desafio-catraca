@@ -37,8 +37,8 @@ export async function sendManagementPage(
   event: Event,
   { status = 200, errors = [], form }: { status?: number; errors?: string[]; form?: EventForm } = {},
 ) {
-  const flash = await takeFlash(req);
   const url = `/organizador/eventos/${event.id}`;
+  const flash = await takeFlash(req, url);
   const sections: (Html | false)[] = [];
   for (const section of managementSections) sections.push(await section(event));
   return sendPage(req, reply, event.name, html`

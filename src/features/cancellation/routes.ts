@@ -23,7 +23,7 @@ export function cancellationRoutes(app: FastifyInstance) {
         const current = (await findOwnedEvent(pool, id, req.user!.id))!;
         return sendManagementPage(req, reply, current, { status: 409, errors: [REJECTIONS[result]] });
       }
-      await setFlash(req, 'O evento foi cancelado.');
+      await setFlash(req, `/organizador/eventos/${id}`, 'O evento foi cancelado.');
       return reply.redirect(`/organizador/eventos/${id}`);
     },
   );
